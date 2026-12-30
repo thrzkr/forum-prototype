@@ -1,0 +1,18 @@
+{{define "content"}}
+{{with .Data}}
+<form class="stack narrow" method="post" action="/login">
+  <h1>Log in</h1>
+  {{template "field-error" .Error}}
+  <input type="hidden" name="next" value="{{.Next}}">
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="{{.Email}}" autocomplete="email" required>
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+  <button class="button">Log in</button>
+  <p>New here? <a href="/register?next={{.Next}}">Create an account</a></p>
+</form>
+{{end}}
+{{end}}

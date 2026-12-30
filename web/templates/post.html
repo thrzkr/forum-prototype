@@ -1,0 +1,49 @@
+{{define "content"}}
+{{$user := .User}}
+{{with .Data}}
+<div class="read">
+  <article>
+    {{template "tags" .Post.Categories}}
+    <h1>{{.Post.Title}}</h1>
+    <p class="meta"><span>{{.Post.Author}}, <time datetime="{{.Post.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{ago .Post.CreatedAt}}</time></span></p>
+    <div class="body">{{.Post.Body}}</div>
+    {{if $user}}
+    <form class="react" method="post" action="/posts/{{.Post.ID}}/react">{{template "react-buttons" .Post.Reactions}}</form>
+    {{else}}{{template "react-counts" .Post.Reactions}}{{end}}
+  </article>
+
+  <section class="comments">
+    <h2>{{count .Post.Comments "comment"}}</h2>
+    {{range .Comments}}
+    <article id="comment-{{.ID}}">
+      <p class="meta"><span><b>{{.Author}}</b>, <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{ago .CreatedAt}}</time></span></p>
+      <div class="body">{{.Body}}</div>
+      {{if $user}}
+      <form class="react" method="post" action="/comments/{{.ID}}/react">{{template "react-buttons" .Reactions}}</form>
+      {{else}}{{template "react-counts" .Reactions}}{{end}}
+    </article>
+    {{end}}
+
+    {{if $user}}
+    <form class="stack" method="post" action="/posts/{{.Post.ID}}/comments">
+      <label for="body">Add a comment</label>
+      <textarea id="body" name="body" rows="4" maxlength="2000" required {{if .CommentError}}aria-invalid="true" autofocus{{end}}>{{.Comment}}</textarea>
+      {{template "field-error" .CommentError}}
+      <button class="button">Post comment</button>
+    </form>
+    {{else}}
+    <p class="join"><a href="/login?next=/posts/{{.Post.ID}}">Log in</a> or <a href="/register?next=/posts/{{.Post.ID}}">register</a> to comment and react.</p>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{end}}
+
+{{define "react-buttons"}}
+<button name="reaction" value="like" aria-pressed="{{eq .Mine 1}}">Like <b>{{.Likes}}</b></button>
+<button name="reaction" value="dislike" aria-pressed="{{eq .Mine -1}}">Dislike <b>{{.Dislikes}}</b></button>
+{{end}}
+
+{{define "react-counts"}}
+<p class="meta"><span>{{count .Likes "like"}}</span><span>{{count .Dislikes "dislike"}}</span></p>
+{{end}}

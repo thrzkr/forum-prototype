@@ -1,0 +1,58 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="home">
+  <nav class="cats" aria-label="Categories">
+    <a class="cat" href="{{$d.URL "" $d.Filter}}" {{if not $d.Category}}aria-current="page"{{end}}>All categories</a>
+    {{range $d.Categories}}
+    <a class="cat" data-cat="{{.Slug}}" href="{{$d.URL .Slug $d.Filter}}" {{if eq .Slug $d.Slug}}aria-current="page"{{end}}>{{.Name}}</a>
+    {{end}}
+  </nav>
+
+  <section>
+    <h1>{{.Title}}</h1>
+    {{with $d.Category}}<p class="lead">{{.Description}}</p>{{end}}
+
+    {{if .User}}
+    <nav class="tabs" aria-label="Filter posts">
+      <a href="{{$d.URL $d.Slug ""}}" {{if eq $d.Filter ""}}aria-current="page"{{end}}>Everyone's posts</a>
+      <a href="{{$d.URL $d.Slug "created"}}" {{if eq $d.Filter "created"}}aria-current="page"{{end}}>My posts</a>
+      <a href="{{$d.URL $d.Slug "liked"}}" {{if eq $d.Filter "liked"}}aria-current="page"{{end}}>Liked posts</a>
+    </nav>
+    {{end}}
+
+    {{if $d.Posts}}
+    <ol class="posts">
+      {{range $d.Posts}}
+      <li>
+        <h2><a href="/posts/{{.ID}}">{{.Title}}</a></h2>
+        <p class="excerpt">{{.Body}}</p>
+        {{template "tags" .Categories}}
+        <p class="meta">
+          <span>{{.Author}}, <time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{ago .CreatedAt}}</time></span>
+          <span>{{count .Comments "comment"}}</span>
+          <span>{{count .Likes "like"}}</span>
+          <span>{{count .Dislikes "dislike"}}</span>
+        </p>
+      </li>
+      {{end}}
+    </ol>
+    {{else}}
+    <div class="empty">
+      {{if gt $d.Page 1}}<p>There are no more posts.</p>
+      {{else if eq $d.Filter "created"}}<p>You have not posted anything here yet.</p>
+      {{else if eq $d.Filter "liked"}}<p>You have not liked any posts here yet. Open a post and press Like to keep it in this list.</p>
+      {{else}}<p>No posts here yet.</p>{{end}}
+      {{if ne $d.Filter "liked"}}<a class="button" href="/posts/new{{with $d.Slug}}?category={{.}}{{end}}">Write a post</a>{{end}}
+    </div>
+    {{end}}
+
+    {{if or $d.HasNext (gt $d.Page 1)}}
+    <nav class="pager" aria-label="Pages">
+      {{if gt $d.Page 1}}<a href="{{$d.PageURL -1}}">Newer posts</a>{{end}}
+      <span>Page {{$d.Page}}</span>
+      {{if $d.HasNext}}<a href="{{$d.PageURL 1}}">Older posts</a>{{end}}
+    </nav>
+    {{end}}
+  </section>
+</div>
+{{end}}

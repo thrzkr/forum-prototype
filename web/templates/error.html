@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="narrow oops">
+  <p class="code">{{.Data.Status}}</p>
+  <h1>{{.Title}}</h1>
+  <p class="lead">{{.Data.Message}}</p>
+  {{if eq .Data.Status 401}}<a class="button" href="/login">Log in</a>
+  {{else}}<a class="button" href="/">Go to all posts</a>{{end}}
+</div>
+{{end}}

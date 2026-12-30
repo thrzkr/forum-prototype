@@ -1,0 +1,28 @@
+{{define "content"}}
+{{with .Data}}
+<form class="stack read" method="post" action="/posts">
+  <h1>New post</h1>
+
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{.Title}}" maxlength="120" required {{if .Errors.title}}aria-invalid="true"{{end}}>
+  {{template "field-error" .Errors.title}}
+
+  <fieldset>
+    <legend>Categories <small>Pick one or more</small></legend>
+    <div class="picks">
+      {{$form := .}}
+      {{range .Categories}}
+      <label class="cat" data-cat="{{.Slug}}"><input type="checkbox" name="category" value="{{.Slug}}" {{if $form.Has .Slug}}checked{{end}}>{{.Name}}</label>
+      {{end}}
+    </div>
+    {{template "field-error" .Errors.category}}
+  </fieldset>
+
+  <label for="body">Text</label>
+  <textarea id="body" name="body" rows="10" maxlength="10000" required {{if .Errors.body}}aria-invalid="true"{{end}}>{{.Body}}</textarea>
+  {{template "field-error" .Errors.body}}
+
+  <button class="button">Publish post</button>
+</form>
+{{end}}
+{{end}}
